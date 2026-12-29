@@ -1,0 +1,12 @@
+[
+ {"name":"reverse-engineering","repo":"EncidXVII/claude-reverse-engineering-skill","path":"skills/reverse-engineering","note":"General binary/APK/firmware triage and Ghidra headless analysis. Resolve Claude-specific paths to the installed skill directory."},
+ {"name":"malware-analysis-static","repo":"guelfoweb/malware-analysis-static","path":".","note":"Static malware triage, FLOSS, capa, YARA and evidence reporting. Keep remote retrieval and execution disabled."},
+ {"name":"analyzing-android-malware-with-apktool","repo":"mukul975/Anthropic-Cybersecurity-Skills","path":"skills/analyzing-android-malware-with-apktool","note":"Static APK analysis with Apktool and JADX."},
+ {"name":"analyzing-linux-elf-malware","repo":"mukul975/Anthropic-Cybersecurity-Skills","path":"skills/analyzing-linux-elf-malware","note":"ELF static analysis only; do not adopt container-only malware execution guidance."},
+ {"name":"reverse-engineering-malware-with-ghidra","repo":"mukul975/Anthropic-Cybersecurity-Skills","path":"skills/reverse-engineering-malware-with-ghidra","note":"Ghidra decompilation methodology; use actual installed server schemas."},
+ {"name":"performing-network-traffic-analysis-with-tshark","repo":"mukul975/Anthropic-Cybersecurity-Skills","path":"skills/performing-network-traffic-analysis-with-tshark","note":"Offline PCAP analysis on authorized captures only."},
+ {"name":"digital-forensics-analyst","repo":"wonsukchoi/domain-experts","path":"roles/digital-forensics-analyst","note":"Evidence preservation and chain of custody; follow agency policy."},
+ {"name":"pdf","repo":"openai/skills","path":"skills/.curated/pdf","note":"PDF reporting."},
+ {"name":"doc","repo":"openai/skills","path":"skills/.curated/doc","note":"Word report generation; stage only if available."},
+ {"name":"ghidra-mcp-analysis","repo":"SpecterOps/skills","path":"plugins/reverse-engineering/skills/ghidra-mcp-analysis","note":"Reference only: targets LaurieWired port 8080, not bethington 7.2.0. Do not activate until manually adapted and tested.","reference_only":true}
+]

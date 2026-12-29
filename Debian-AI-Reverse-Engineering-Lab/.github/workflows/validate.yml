@@ -1,0 +1,16 @@
+name: Offline validation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate without installing software
+        run: |
+          bash -n install-re-lab.sh
+          python3 test-import-skills.py
+          for agent in codex claude both none; do
+            bash install-re-lab.sh --agent "$agent" --plan
+          done

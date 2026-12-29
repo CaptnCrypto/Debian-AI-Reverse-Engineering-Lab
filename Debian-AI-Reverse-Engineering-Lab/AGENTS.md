@@ -1,0 +1,3 @@
+# Repository agent instructions
+
+This is an installer repository for a dedicated Debian 13 amd64 reverse-engineering VM. Keep security gates, integrity checks, independent human review, and non-root operation. Never run the full installer on a developer workstation or CI runner; validate offline with synthetic fixtures. Do not execute unknown samples, expose services externally, or transmit sensitive evidence. Preserve existing user settings. Use actual upstream APIs and versions; document unverified integration claims explicitly. Do not add secrets, real case data, downloaded proprietary material or third-party binaries to the repo.

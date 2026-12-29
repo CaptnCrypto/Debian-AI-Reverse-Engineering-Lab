@@ -1,0 +1,178 @@
+HISTORICAL REFERENCE ONLY — installer revision 2; use README.md and INSTALLATION.md for current commands.
+DEBIAN AI REVERSE ENGINEERING LAB
+Automated installer and Codex-assisted setup
+December 26, 2026 — installer revision 2
+
+REQUIREMENTS
+- Fresh Debian 13 amd64 (x86_64), XFCE desktop, ordinary user with sudo.
+- VMware VM: suggested 6–8 vCPU, 16 GB RAM or more, 150–200 GB disk.
+- Internet for trusted software downloads; NAT while installing.
+- Take a clean VM snapshot before starting. Disable shared folders and
+  avoid bridging onto your production network. Do not run as root.
+- Not for Apple Silicon/ARM Debian guests.
+
+1. INSTALL
+Transfer this ZIP into your Debian VM (e.g., Downloads). Open Terminal:
+
+    cd ~/Downloads
+    unzip Debian_AI_RE_Lab_Installer.zip
+    cd Debian_AI_RE_Lab_Installer
+    bash install-re-lab.sh --plan
+    bash install-re-lab.sh
+
+Enter the sudo password when prompted and review the confirmations.
+On a minimal Debian installation without unzip, install it first:
+    sudo apt update && sudo apt install -y unzip
+
+The installer updates Debian, installs the complete tool set, checks
+available download hashes, installs the matching Ghidra extension directly,
+and creates a demo project by statically importing a harmless C binary.
+It does not execute that binary, attach to processes or test external sites.
+Some installation assets may lack a published GitHub digest. In that case,
+the script stops for confirmation so you can review the official release
+and independently verify provenance rather than silently skip verification.
+A GitHub/API digest or same-source checksum checks byte integrity; it is
+not a separately verified publisher signature. Review upstream advisories.
+
+2. IMPORT AND REVIEW SKILLS
+A new install also stages the selected skill repositories into:
+    ~/re-lab/skill-review/
+The importer reads the upstream Git tree at an exact recorded commit and
+copies only skill content (no hooks, symlinks or third-party executable
+permissions). It does not run any third-party helpers or setup scripts.
+Inspect SKILL.md, references and scripts in a separate terminal/editor.
+Type APPROVE for a skill only after your review to copy it into:
+    ~/re-lab/.agents/skills/<skill-name>/
+Anything else leaves it staged only. A skill in that review directory
+is NOT enabled just because it is downloaded. Existing skill directories
+are never overwritten. No global skill imports or extra MCP registrations.
+The SpecterOps Ghidra skill remains reference-only, because its documented
+LaurieWired implementation differs from our bethington bridge. A future
+adaptation must be separately reviewed and tested. REA's own version-matched
+skill is handled by rea setup; do not install a second REA registration.
+
+Already installed version 1? Run the full revised installer again:
+    bash install-re-lab.sh
+It skips completed base stages, adds reporting dependencies and stages
+the new skills. To manage only skills after a complete install:
+    bash install-re-lab.sh --stage-skills
+    bash install-re-lab.sh --skills
+    bash install-re-lab.sh --skills-list
+The --stage-skills mode downloads but does not activate anything.
+--skills asks for individual approvals even if --yes is passed.
+Manifest (source, path, exact commit, content digest and status):
+    ~/re-lab/skill-review/manifest.json
+If a repository or path changes, it is skipped and listed as not-staged;
+other skills remain available. Rerun to retry missing downloads. Existing
+staged versions are retained; updates are never automatic. To update a
+reviewed skill, back up its staged folder and JSON manifest and inspect
+the replacement before activation; move the existing installed copy aside
+only after approval. Restart Codex from ~/re-lab after importing skills.
+Third-party scripts and external tools are not prevalidated; review and
+test them on the benign binary, never on evidence first.
+
+The included skill-catalog.json lists URLs and paths for each candidate.
+PDF/Word dependencies and Tshark are installed in a separate APT stage.
+The master policy is ~/re-lab/RE_LAB_SKILLS_POLICY.md; an additive
+reference is placed in AGENTS.md without discarding existing user guidance.
+
+3. CODEX TAKES OVER
+From the same installer directory:
+    source ~/re-lab/env.sh
+    bash install-re-lab.sh --configure
+
+The script offers to run Codex login. Sign in with your ChatGPT account
+when requested, then it starts Codex with a detailed setup task. Review
+and approve configuration actions and any required commands.
+
+Codex is asked to check all installed versions, configure REA for Codex
+with Ghidra, open the demo project, activate the Ghidra MCP plugin if
+desktop interaction is available, register the matching bridge after
+verifying loopback binding, and test both AI pathways independently.
+It must report blockers and write a setup report rather than claim success.
+No unrestricted approval mode is used. Codex CLI does not inherently
+have desktop mouse/keyboard control; a GUI click or account login may
+still need your involvement. Its responses may use a remote AI service.
+
+If needed, open Ghidra yourself:
+    re-lab-ghidra
+Open ~/re-lab/projects/RELabDemo.gpr. GhidraMCP is already installed.
+Enable GhidraMCPPlugin using File > Configure > Utility > Configure
+in the project window (menu labels may vary); restart if requested.
+Use Tools > GhidraMCP > Server Status to check the plugin.
+If needed, the verified ZIP is in ~/re-lab/downloads.
+Check the server is loopback only before allowing Codex to connect:
+    ss -ltnp | grep ':8089'
+    curl -fsS http://127.0.0.1:8089/check_connection
+If port 8089 binds an external address, stop and correct it.
+
+4. VERIFY, RESUME OR TROUBLESHOOT
+    bash install-re-lab.sh --check
+    ls -lh ~/re-lab/logs
+If a stage fails, review the latest log and rerun the installer:
+    bash install-re-lab.sh
+Completed stages are recorded under ~/re-lab/.install-state and skipped.
+If an already-completed stage must be repaired, examine the underlying
+problem first. Remove only its corresponding .done marker and rerun;
+never delete a whole installation or evidence folder automatically.
+If an incomplete extracted directory exists, inspect it and move it
+aside before retrying. If package compatibility changes, the installer
+may stop rather than select a mismatched release.
+
+5. EVERYDAY USE
+Open Ghidra:
+    re-lab-ghidra
+Start Codex in the training workspace:
+    cd ~/re-lab
+    codex
+Start MobSF (local browser dashboard):
+    re-lab-mobsf start
+Open http://127.0.0.1:8000 in the guest browser; see current upstream
+MobSF authentication guide. This container is ephemeral; export reports
+before stopping. Stop from a separate terminal:
+    re-lab-mobsf stop
+Other tools: jadx-gui, flatpak run net.werwolv.ImHex, wireshark.
+For authorized static analysis, use copies of evidence. Do not feed case
+files to the remote AI without explicit data-handling approval.
+
+6. SOFTWARE INSTALLED
+APT: Git, Python, pipx, VMware tools, Docker, ADB, Apktool, YARA,
+Wireshark, mitmproxy and build/download dependencies.
+pipx: uv. npm: Codex CLI and REA, with Node 24.24.0 in your home.
+Temurin JDK 25; Ghidra 12.2; bethington GhidraMCP 7.2.0 matched extension
+and wheel bridge. uv: Frida tools; Reverse API Engineer with manual and
+Codex extras plus Chromium. GitHub binaries: JADX, capa, FLOSS.
+Flatpak: ImHex. Docker: official MobSF image pinned to downloaded digest.
+Reporting: Tshark, LibreOffice Writer, Poppler and Python PDF/Word libraries.
+The software runs locally but the Codex model may be remote.
+The Ghidra version pair and Node version are pinned to the guide;
+other releases are selected from official current stable channels.
+Recorded downloads, versions, package lists and logs are in ~/re-lab/logs.
+
+7. OFFICIAL REFERENCES
+Debian: https://www.debian.org/distrib/
+Node: https://nodejs.org/en/download
+Codex: https://github.com/openai/codex
+uv: https://docs.astral.sh/uv/getting-started/installation/
+Java: https://adoptium.net/temurin/releases/
+Ghidra: https://github.com/NationalSecurityAgency/ghidra/releases
+Ghidra extension installation: https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md
+REA: https://github.com/morluto/rea/blob/main/docs/getting-started/installation.md
+GhidraMCP: https://github.com/bethington/ghidra-mcp/releases/tag/v7.2.0
+Frida: https://frida.re/docs/installation/
+JADX: https://github.com/skylot/jadx/releases
+Apktool: https://apktool.org/docs/install/
+MobSF: https://github.com/MobSF/docs/blob/master/running_mobsf_docker.md
+ImHex: https://flathub.org/apps/net.werwolv.ImHex
+capa: https://github.com/mandiant/capa/releases
+FLOSS: https://github.com/mandiant/flare-floss/releases
+YARA: https://github.com/VirusTotal/yara
+Wireshark: https://www.wireshark.org/
+mitmproxy: https://docs.mitmproxy.org/
+Reverse API Engineer: https://github.com/kalil0321/reverse-api-engineer
+
+VALIDATION STATUS
+Script syntax, archive, skill staging/approval/digest and offline control
+checks performed; no complete
+fresh-VM install, live downloads, GUI or integration smoke test performed.
+Consequently this is a first-run installer, not a guaranteed turnkey build.

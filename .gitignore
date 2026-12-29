@@ -19,3 +19,5 @@ downloads/
 .agents/skills/
 .claude/skills/
 .mcp.json
+
+.DS_Store
